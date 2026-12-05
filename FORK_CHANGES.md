@@ -11,7 +11,7 @@ and delete ours.
 
 Edits in upstream files are marked with a `# fork` comment.
 
-## 1. Human approval gate for risky tool calls
+## 1. Gatekeeper: human approval for risky tool calls
 
 New files:
 
@@ -31,3 +31,26 @@ Edits to upstream files:
 Config: uses upstream's existing `security.enforce_tool_confirmation`
 (default `true`). Set it to `false` to restore auto-approve on server paths.
 Timeout: `OPENJARVIS_TOOL_APPROVAL_TIMEOUT` seconds (default 300).
+
+## 2. Hindsight: hybrid scored memory
+
+New files:
+
+- `src/openjarvis/memory/hindsight.py`: `HindsightStore`, a `FactStore`
+  registered as `hindsight`. Typed memories (FACT, EPISODE, SKILL, SUMMARY,
+  DIRECTIVE) in SQLite with FTS5; recall = 0.55 semantic + 0.25 lexical +
+  0.15 importance + 0.05 recency (+0.15 pinned); FACTs above 0.88 cosine
+  merge; one rolling SUMMARY; idle episodes decay 15%/week, pruned below 0.15.
+- `tests/memory/test_hindsight.py`
+
+Turn on with `[memory] backend = "hindsight"`. Embeddings: env
+`OPENJARVIS_HINDSIGHT_EMBEDDER` = `hash` (default, no deps), `ollama:<model>`
+or `st:<model>`.
+
+Edits to upstream files:
+
+| File | Edit | If it conflicts |
+|---|---|---|
+| `src/openjarvis/memory/store.py` | `_ensure_fact_store_backends_registered()` also calls `hindsight.ensure_registered()`. | Re-add the 3 lines at the end of that function. |
+| `src/openjarvis/memory/service.py` | `_process` calls `store.record_episode(user, assistant)` after the injection scan, when the store has it. | Keep it after the blocking scan, before extraction. |
+| `src/openjarvis/tools/memory_manage.py` | New `recall` action (enum + one dispatch branch calling `hindsight.recall_tool_result`); `entry` description mentions recall. | Re-add the enum value and the branch. |
