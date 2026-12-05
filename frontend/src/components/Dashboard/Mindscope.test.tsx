@@ -19,6 +19,8 @@ describe('Mindscope', () => {
       .toBe('Mode focus → calm');
     expect(describeEvent({ kind: 'compass', ts: 1, action: 'add_goal', goal: { id: 1, text: 'Plan trip', priority: 'active', note: '' } }))
       .toBe('add goal: Plan trip');
+    expect(describeEvent({ kind: 'pricewatch', ts: 1, name: 'Kettle', currency: 'USD', price: 25, target_price: 30 }))
+      .toBe('Price alert: Kettle now USD 25 (target 30)');
   });
 
   it('renders the empty panel before data arrives', () => {

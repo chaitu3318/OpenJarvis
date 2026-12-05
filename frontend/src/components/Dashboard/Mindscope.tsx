@@ -60,6 +60,7 @@ const KIND_COLORS: Record<string, string> = {
   nightshift: 'var(--color-accent-purple)',
   tempo: 'var(--color-accent)',
   compass: 'var(--color-error)',
+  pricewatch: 'var(--color-success)',
 };
 
 export async function fetchMindscope(limit = 50): Promise<MindscopeSnapshot> {
@@ -87,6 +88,8 @@ export function describeEvent(e: MindEvent): string {
       if (goal) return `${String(e.action).replace('_', ' ')}: ${goal.text}`;
       return String(e.action ?? 'update').replace('_', ' ');
     }
+    case 'pricewatch':
+      return `Price alert: ${String(e.name ?? '')} now ${String(e.currency ?? '')} ${String(e.price ?? '')} (target ${String(e.target_price ?? '')})`;
     default:
       return e.kind;
   }
