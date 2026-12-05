@@ -85,7 +85,20 @@ def get_config_dir() -> Path:
     Precedence: ``$OPENJARVIS_HOME`` > ``$XDG_DATA_HOME/openjarvis`` >
     ``~/.openjarvis``. The result is always absolute and is rejected if it
     falls inside the OpenJarvis source tree.
+
+    Fork (Profiles): with ``$OPENJARVIS_PROFILE`` set, the root is that
+    profile's own directory, ``<root>/profiles/<name>``.
     """
+    base = get_base_dir()
+    if os.environ.get("OPENJARVIS_PROFILE", "").strip():
+        from openjarvis.profiles import profile_dir
+
+        return profile_dir(os.environ["OPENJARVIS_PROFILE"].strip(), base)
+    return base
+
+
+def get_base_dir() -> Path:
+    """The shared root, ignoring any active profile (fork: Profiles)."""
     env_home = os.environ.get("OPENJARVIS_HOME")
     if env_home:
         resolved = Path(env_home).expanduser().resolve()
