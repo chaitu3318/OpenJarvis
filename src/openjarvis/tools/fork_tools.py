@@ -11,7 +11,7 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-_FORK_TOOL_MODULES = ("openjarvis.mind.tools",)
+_FORK_TOOL_MODULES = ("openjarvis.mind.tools", "openjarvis.travel.tools")
 
 
 def ensure_registered() -> None:
