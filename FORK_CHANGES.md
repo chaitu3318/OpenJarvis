@@ -147,3 +147,22 @@ Edits to upstream files:
 | `src/openjarvis/server/ws_bridge.py` | The five `MIND_*` types added to `_AGENT_EVENTS`. | Re-add them. |
 | `src/openjarvis/server/api_routes.py` | `include_all_routes` includes the Mindscope router after the approval router. | Re-add the import and `include_router`. |
 | `frontend/src/pages/DashboardPage.tsx` | Imports and renders `<Mindscope />` after `<TraceDebugger />`. | Re-add both lines. |
+
+## 7. Scrubber: personal data scrubbing for shared skills
+
+New files:
+
+- `src/openjarvis/security/scrubber.py`: SageAI's `PII_PATTERNS` (email,
+  phone, SSN, Windows/Unix home paths, API tokens) plus private keys, card
+  numbers (Luhn-checked), bearer tokens and `password = ...` style secrets.
+  `export_skill_dir()` copies a skill scrubbed, leaving out hidden, linked,
+  binary and oversized files.
+- `src/openjarvis/cli/skill_export_cmd.py`: `jarvis skill export <name>
+  [--out file.zip|dir] [--strict]`.
+- `tests/security/test_scrubber.py`
+
+Edits to upstream files:
+
+| File | Edit | If it conflicts |
+|---|---|---|
+| `src/openjarvis/cli/skill_cmd.py` | At the end: import `export` and `skill.add_command(...)`. | Re-add the two lines before `__all__`. |
