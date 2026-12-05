@@ -410,7 +410,12 @@ class ToolExecutor:
                     success=False,
                 )
             prompt = f"Allow execution of tool '{tool_call.name}' with args {params}?"
-            if not self._confirm_callback(prompt):
+            # fork: approval gate (FORK_CHANGES.md) - per-call risk + rich request
+            from openjarvis.tools import approval_gate as _gate
+
+            if not _gate.confirm_tool_call(
+                self._confirm_callback, tool, params, prompt, agent_id=self._agent_id
+            ):
                 return ToolResult(
                     tool_name=tool_call.name,
                     content=f"Tool '{tool_call.name}' execution denied by user.",
