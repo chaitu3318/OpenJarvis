@@ -28,6 +28,12 @@ _AGENT_EVENTS = {
     EventType.TOOL_CALL_END,
     EventType.INFERENCE_START,
     EventType.INFERENCE_END,
+    # fork: Mindscope events (FORK_CHANGES.md)
+    EventType.MIND_RECALL,
+    EventType.MIND_COUNCIL,
+    EventType.MIND_NIGHTSHIFT,
+    EventType.MIND_TEMPO,
+    EventType.MIND_COMPASS,
 }
 
 

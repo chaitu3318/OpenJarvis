@@ -1313,6 +1313,9 @@ def include_all_routes(app) -> None:
     )
 
     app.include_router(approval_router)
+    from openjarvis.server.mindscope_routes import router as mindscope_router  # fork
+
+    app.include_router(mindscope_router)
     app.include_router(agents_router)
     app.include_router(memory_router)
     app.include_router(traces_router)

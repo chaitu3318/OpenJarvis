@@ -189,7 +189,14 @@ def get_tempo() -> Tempo:
         if _tempo is None:
             _tempo = Tempo()
             _register_default_signals(_tempo)
+            _tempo.on_mode_change(_publish_mode_change)
         return _tempo
+
+
+def _publish_mode_change(previous: Mode, current: Mode) -> None:
+    from openjarvis.mind.events import publish
+
+    publish(None, "tempo", {"from": previous.value, "to": current.value})
 
 
 def set_tempo(tempo: Optional[Tempo]) -> None:

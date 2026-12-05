@@ -181,9 +181,7 @@ class CouncilAgent(BaseAgent):
         return self._strip_think_tags(str(result.get("content", "") or "")).strip()
 
     def _publish_stage(self, stage: str, text: str, **extra: Any) -> None:
-        """Announce a stage on the bus (Mindscope shows these live)."""
-        if self._bus is None:
-            return
+        """Announce a stage (Mindscope shows these live)."""
         try:
             from openjarvis.mind.events import publish
 

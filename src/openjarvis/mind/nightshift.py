@@ -126,6 +126,16 @@ def commit(
         result["summary_stored"] = True
     result["consolidated"] = store.mark_consolidated(ids)
     result.update(store.decay_and_prune())
+    from openjarvis.mind.events import publish
+
+    publish(
+        None,
+        "nightshift",
+        {
+            **result,
+            "directive": directive if result["written_to_memory_md"] else "",
+        },
+    )
     return result
 
 
