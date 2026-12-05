@@ -17,7 +17,9 @@ scheduler defers them by :data:`DEFER_SECONDS` otherwise. Other operators are
 never gated.
 
 Signals are pluggable (:meth:`Tempo.register_signal`), so later features add
-their own (Compass registers ``conflicted`` and ``critical_goal``).
+their own. Built in: ``episodes_pending`` (Hindsight) and ``conflicted``
+(Compass). A ``critical_goal`` signal is supported but not registered by
+default, because it would block Daydream from ever reflecting on that goal.
 """
 
 from __future__ import annotations
@@ -204,7 +206,14 @@ def _register_default_signals(tempo: Tempo) -> None:
         store = get_configured_store()
         return len(store.unconsolidated_episodes(limit=500)) if store else 0
 
+    def conflicted() -> bool:
+        from openjarvis.mind.compass import get_compass
+
+        compass = get_compass(create=False)
+        return compass.is_conflicted() if compass else False
+
     tempo.register_signal("episodes_pending", episodes_pending)
+    tempo.register_signal("conflicted", conflicted)
 
 
 def maybe_defer(scheduler: Any, task: Any) -> bool:
