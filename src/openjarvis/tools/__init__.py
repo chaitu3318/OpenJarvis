@@ -50,6 +50,7 @@ _BUILTIN_TOOL_MODULES = (
     "browser",
     "browser_axtree",
     "proactive_tools",
+    "fork_tools",  # fork: SageAI ports (FORK_CHANGES.md)
 )
 
 for _name in _BUILTIN_TOOL_MODULES:

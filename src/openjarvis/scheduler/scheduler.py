@@ -204,6 +204,11 @@ class TaskScheduler:
 
     def _execute_task(self, task: ScheduledTask) -> None:
         """Execute a single due task and log the result."""
+        # fork: Tempo gates Nightshift/Daydream by mode (FORK_CHANGES.md)
+        from openjarvis.mind.tempo import maybe_defer
+
+        if maybe_defer(self, task):
+            return
         started_at = _now_iso()
 
         # Publish start event
