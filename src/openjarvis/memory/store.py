@@ -396,6 +396,10 @@ def _ensure_fact_store_backends_registered() -> None:
     """Restore built-in fact-store registrations if a test cleared registries."""
     if not FactStoreRegistry.contains("local"):
         FactStoreRegistry.register_value("local", LocalFactStore)
+    # fork: Hindsight backend (FORK_CHANGES.md)
+    from openjarvis.memory.hindsight import ensure_registered
+
+    ensure_registered()
 
 
 def create_fact_store(

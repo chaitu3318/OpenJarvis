@@ -218,6 +218,9 @@ class MemoryService:
             # from "nothing to extract" in the logs.
             logger.info("Memory extraction skipped: injection detected in exchange")
             return
+        # fork: Hindsight keeps each exchange as an episode (FORK_CHANGES.md)
+        if hasattr(self._store, "record_episode"):
+            self._store.record_episode(user_text, assistant_text)
         facts = self._extractor.extract(user_text, assistant_text)
         if not facts:
             return
