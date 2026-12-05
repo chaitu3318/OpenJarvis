@@ -539,7 +539,9 @@ class HindsightStore(FactStore):
                     [(now, m.id) for m in top],
                 )
                 self._conn.commit()
-            return top
+        if query:
+            _publish_recall(query, top)
+        return top
 
     def _lexical_scores(self, query: str) -> dict:
         if not self._fts:
@@ -757,6 +759,30 @@ class HindsightStore(FactStore):
     def close(self) -> None:
         with self._lock:
             self._conn.close()
+
+
+def _publish_recall(query: str, hits: List[Memory]) -> None:
+    try:
+        from openjarvis.mind.events import publish
+
+        publish(
+            None,
+            "recall",
+            {
+                "query": query[:200],
+                "hits": [
+                    {
+                        "id": m.id,
+                        "kind": m.kind,
+                        "text": m.text[:160],
+                        "score": round(m.score, 3),
+                    }
+                    for m in hits
+                ],
+            },
+        )
+    except Exception:
+        pass
 
 
 # ---------------------------------------------------------------------------

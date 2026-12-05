@@ -147,7 +147,9 @@ class Compass:
                 ),
             )
             self._conn.commit()
-        return self.state()
+        state = self.state()
+        _publish("set_state", state=state)
+        return state
 
     def is_conflicted(self) -> bool:
         return self.state()["coherence"] == "conflicted"
@@ -177,7 +179,9 @@ class Compass:
                 (text, priority, now, now),
             )
             self._conn.commit()
-            return self.get_goal(int(cur.lastrowid))  # type: ignore[return-value]
+        goal = self.get_goal(int(cur.lastrowid))
+        _publish("add_goal", goal=goal.to_dict())  # type: ignore[union-attr]
+        return goal  # type: ignore[return-value]
 
     def get_goal(self, goal_id: int) -> Optional[Goal]:
         with self._lock:
@@ -234,7 +238,9 @@ class Compass:
                 ),
             )
             self._conn.commit()
-        return self.get_goal(goal_id)  # type: ignore[return-value]
+        goal = self.get_goal(goal_id)
+        _publish("reflect", goal=goal.to_dict())  # type: ignore[union-attr]
+        return goal  # type: ignore[return-value]
 
     def close_goal(
         self, goal_id: int, status: str = STATUS_RESOLVED, note: str = ""
@@ -248,7 +254,9 @@ class Compass:
                 (status, note, _clean(note, 600), self._clock(), goal_id),
             )
             self._conn.commit()
-            return cur.rowcount > 0
+        if cur.rowcount > 0:
+            _publish("close_goal", goal_id=goal_id, status=status)
+        return cur.rowcount > 0
 
     # -- narrative (SOUL.md section) -----------------------------------------
 
@@ -337,6 +345,15 @@ class Compass:
     def close(self) -> None:
         with self._lock:
             self._conn.close()
+
+
+def _publish(action: str, **data: Any) -> None:
+    try:
+        from openjarvis.mind.events import publish
+
+        publish(None, "compass", {"action": action, **data})
+    except Exception:
+        pass
 
 
 def _default_scanner() -> Any:
