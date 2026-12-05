@@ -102,3 +102,24 @@ Edits to upstream files:
 | File | Edit | If it conflicts |
 |---|---|---|
 | `src/openjarvis/prompt/builder.py` | New `_compass_section()`; `build()` and `sections()` add the Compass section (top 3 open goals, non-clear state) in the dynamic suffix, before Session Context. | Re-add the helper and the two `if compass:` blocks. |
+
+## 5. Council: propose, critique, decide
+
+New files:
+
+- `src/openjarvis/agents/council.py`: `CouncilAgent` registered as
+  `council`. Pitch drafts, Doubt critiques, Verdict returns JSON (reply,
+  insight, tag, coherence, new goal, graph edge). Queries below
+  `OPENJARVIS_COUNCIL_MIN_SCORE` (default 0.30, the "moderate" complexity
+  tier) get one direct call. Verdict's lessons go to Hindsight (SKILL),
+  Compass (coherence, background goal) and the knowledge graph, only where
+  the user already uses each.
+- `src/openjarvis/mind/events.py`: `publish()` for mind events, a no-op until
+  Mindscope adds the event types.
+- `tests/agents/test_council.py`
+
+Edits to upstream files:
+
+| File | Edit | If it conflicts |
+|---|---|---|
+| `src/openjarvis/agents/__init__.py` | `import openjarvis.agents.council` in a try block, before the hybrid agents. | Re-add the try block. |
