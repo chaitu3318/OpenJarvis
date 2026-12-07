@@ -166,3 +166,26 @@ Edits to upstream files:
 | File | Edit | If it conflicts |
 |---|---|---|
 | `src/openjarvis/cli/skill_cmd.py` | At the end: import `export` and `skill.add_command(...)`. | Re-add the two lines before `__all__`. |
+
+## 8. Wayfinder and Pricewatch: flight search and price tracking
+
+New files:
+
+- `src/openjarvis/travel/wayfinder.py`: SageAI's airport index and
+  `resolve_iata`, pre-filled Google Flights / Kayak / Skyscanner links, and
+  live fares from the first configured provider (Amadeus
+  `AMADEUS_CLIENT_ID`+`AMADEUS_CLIENT_SECRET`, SerpApi `SERPAPI_KEY`, Duffel
+  `DUFFEL_API_KEY`). Provider errors never hide the links.
+- `src/openjarvis/travel/pricewatch.py`: SQLite watches
+  (`<config dir>/pricewatch.db`, or `OPENJARVIS_PRICEWATCH_DB`) for product
+  pages and flight routes, price history, and one alert per new low at or
+  under the target. Product pages are fetched with the SSRF guard on every
+  redirect hop. Alerts go to Mindscope as `pricewatch` events.
+- `src/openjarvis/travel/tools.py`: tools `lookup_airport`, `search_flights`
+  and `pricewatch` (add, list, check, history, remove). Read-only: nothing
+  books or buys.
+- `src/openjarvis/operators/data/pricewatch.toml`: checks every 6 hours.
+- `tests/travel/test_wayfinder_pricewatch.py`
+
+Edits to fork files only: `tools/fork_tools.py` lists `openjarvis.travel.tools`;
+`Mindscope.tsx` describes `pricewatch` events.
