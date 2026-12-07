@@ -213,11 +213,19 @@ class MemoryService:
         user_text, assistant_text = job
         # Scan BEFORE extraction so an overt injection attempt never reaches the
         # extraction model or the store at all.
-        if self._blocks_exchange(self._scan(f"{user_text}\n{assistant_text}")):
+        exchange_scan = self._scan(f"{user_text}\n{assistant_text}")
+        if self._blocks_exchange(exchange_scan):
             # info, not debug: a silently-dropped exchange must be distinguishable
             # from "nothing to extract" in the logs.
             logger.info("Memory extraction skipped: injection detected in exchange")
             return
+        # fork: Hindsight keeps each exchange as an episode (FORK_CHANGES.md)
+        if hasattr(self._store, "record_episode"):
+            self._store.record_episode(
+                user_text,
+                assistant_text,
+                trust=TRUST_UNTRUSTED if self._flagged(exchange_scan) else TRUST_AUTO,
+            )
         facts = self._extractor.extract(user_text, assistant_text)
         if not facts:
             return

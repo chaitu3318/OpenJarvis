@@ -32,13 +32,14 @@ class MemoryManageTool(BaseTool):
                 "properties": {
                     "action": {
                         "type": "string",
-                        "enum": ["read", "add", "update", "remove"],
+                        "enum": ["read", "add", "update", "remove", "recall"],
                         "description": "Action to perform on memory.",
                     },
                     "entry": {
                         "type": "string",
                         "description": (
-                            "The memory entry content (for add/update/remove)."
+                            "The memory entry content (for add/update/remove),"
+                            " or the search query (for recall)."
                         ),
                     },
                     "new_entry": {
@@ -65,6 +66,10 @@ class MemoryManageTool(BaseTool):
             return self._update(entry, new_entry)
         elif action == "remove":
             return self._remove(entry)
+        elif action == "recall":  # fork: Hindsight (FORK_CHANGES.md)
+            from openjarvis.memory.hindsight import recall_tool_result
+
+            return recall_tool_result(self.spec.name, entry)
         return ToolResult(
             tool_name=self.spec.name,
             success=False,
