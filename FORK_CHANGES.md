@@ -189,3 +189,23 @@ New files:
 
 Edits to fork files only: `tools/fork_tools.py` lists `openjarvis.travel.tools`;
 `Mindscope.tsx` describes `pricewatch` events.
+
+## 9. Profiles: separate users on one install
+
+New files:
+
+- `src/openjarvis/profiles.py`: profiles live at `<root>/profiles/<name>/`,
+  each a full OpenJarvis home (config, credentials, every database,
+  SOUL/USER/MEMORY.md, skills, logs). Creating one copies the shared
+  `config.toml` (absolute paths into the shared root are repointed) and
+  `SOUL.md`; credentials only with `--share-credentials`.
+- `src/openjarvis/cli/profile_cmd.py`: `jarvis profile list | create |
+  remove | path | env | run NAME -- <command>`.
+- `tests/core/test_profiles.py`
+
+Edits to upstream files:
+
+| File | Edit | If it conflicts |
+|---|---|---|
+| `src/openjarvis/core/paths.py` | `get_config_dir()` now calls the old body, renamed `get_base_dir()`, and returns `profiles.profile_dir(...)` when `OPENJARVIS_PROFILE` is set. | Keep upstream's resolution in `get_base_dir()` and re-add the 4-line profile check in `get_config_dir()`. |
+| `src/openjarvis/cli/__init__.py` | Import `profile` and `cli.add_command(profile, "profile")`, both marked `# fork: Profiles`. | Re-add the two lines. |
