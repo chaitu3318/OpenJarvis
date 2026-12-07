@@ -82,6 +82,12 @@ class EventType(str, Enum):
     OPTIMIZE_TRIAL_END = "optimize_trial_end"
     OPTIMIZE_RUN_END = "optimize_run_end"
     FEEDBACK_RECEIVED = "feedback_received"
+    # fork: Mindscope events (FORK_CHANGES.md)
+    MIND_RECALL = "mind_recall"
+    MIND_COUNCIL = "mind_council"
+    MIND_NIGHTSHIFT = "mind_nightshift"
+    MIND_TEMPO = "mind_tempo"
+    MIND_COMPASS = "mind_compass"
 
 
 @dataclass(slots=True)

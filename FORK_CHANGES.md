@@ -123,3 +123,27 @@ Edits to upstream files:
 | File | Edit | If it conflicts |
 |---|---|---|
 | `src/openjarvis/agents/__init__.py` | `import openjarvis.agents.council` in a try block, before the hybrid agents. | Re-add the try block. |
+
+## 6. Mindscope: live view of the assistant's thinking
+
+New files:
+
+- `src/openjarvis/server/mindscope_routes.py`: `GET /v1/mindscope` returns
+  Tempo's mode, Compass, Hindsight counts and top memories (untrusted text
+  never returned), recent mind events and the concept graph (read-only).
+- `src/openjarvis/mind/events.py` now keeps a 200-event ring buffer and
+  publishes `mind_*` events on the bus. Hindsight recall, Council stages,
+  Nightshift commits, Tempo mode changes and Compass goal/state changes all
+  publish.
+- `frontend/src/components/Dashboard/Mindscope.tsx` (+ test): dashboard
+  panel polling every 3 s.
+- `tests/server/test_mindscope_routes.py`
+
+Edits to upstream files:
+
+| File | Edit | If it conflicts |
+|---|---|---|
+| `src/openjarvis/core/events.py` | Five `MIND_*` members at the end of `EventType`. | Re-add them. |
+| `src/openjarvis/server/ws_bridge.py` | The five `MIND_*` types added to `_AGENT_EVENTS`. | Re-add them. |
+| `src/openjarvis/server/api_routes.py` | `include_all_routes` includes the Mindscope router after the approval router. | Re-add the import and `include_router`. |
+| `frontend/src/pages/DashboardPage.tsx` | Imports and renders `<Mindscope />` after `<TraceDebugger />`. | Re-add both lines. |
