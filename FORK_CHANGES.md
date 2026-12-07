@@ -54,3 +54,30 @@ Edits to upstream files:
 | `src/openjarvis/memory/store.py` | `_ensure_fact_store_backends_registered()` also calls `hindsight.ensure_registered()`. | Re-add the 3 lines at the end of that function. |
 | `src/openjarvis/memory/service.py` | `_process` calls `store.record_episode(user, assistant)` after the injection scan, when the store has it. | Keep it after the blocking scan, before extraction. |
 | `src/openjarvis/tools/memory_manage.py` | New `recall` action (enum + one dispatch branch calling `hindsight.recall_tool_result`); `entry` description mentions recall. | Re-add the enum value and the branch. |
+
+## 3. Nightshift and Tempo: consolidation and mode regulator
+
+New files:
+
+- `src/openjarvis/mind/tempo.py`: Tempo picks Focus (user active in the last
+  5 min, or a critical goal), Rest (user away and 5+ unconsolidated episodes,
+  or the self-model is conflicted) or Calm (otherwise). Nightshift only runs
+  in Rest, Daydream only in Calm; the scheduler defers them 60 s otherwise.
+- `src/openjarvis/mind/nightshift.py`: review episodes, commit one standing
+  directive (Hindsight DIRECTIVE + a managed section of MEMORY.md), retire
+  the episodes, decay and prune. Scanner-flagged text never reaches MEMORY.md.
+- `src/openjarvis/mind/tools.py`: `nightshift` and `tempo_status` tools.
+- `src/openjarvis/mind/paths.py`: persona-aware SOUL.md / MEMORY.md paths.
+- `src/openjarvis/tools/fork_tools.py`: imports every fork tool module.
+- `src/openjarvis/operators/data/nightshift.toml`
+- `tests/mind/test_tempo_nightshift.py`
+
+Settings (env): `OPENJARVIS_TEMPO_FOCUS_WINDOW` (s, default 300),
+`OPENJARVIS_TEMPO_REST_THRESHOLD` (episodes, default 5).
+
+Edits to upstream files:
+
+| File | Edit | If it conflicts |
+|---|---|---|
+| `src/openjarvis/tools/__init__.py` | `"fork_tools"` added to `_BUILTIN_TOOL_MODULES`. All later fork tools register through it. | Re-add the one entry. |
+| `src/openjarvis/scheduler/scheduler.py` | `_execute_task` starts with `if maybe_defer(self, task): return` (Tempo). | Keep it as the first statement. |
