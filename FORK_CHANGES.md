@@ -81,3 +81,24 @@ Edits to upstream files:
 |---|---|---|
 | `src/openjarvis/tools/__init__.py` | `"fork_tools"` added to `_BUILTIN_TOOL_MODULES`. All later fork tools register through it. | Re-add the one entry. |
 | `src/openjarvis/scheduler/scheduler.py` | `_execute_task` starts with `if maybe_defer(self, task): return` (Tempo). | Keep it as the first statement. |
+
+## 4. Compass and Daydream: self-model and idle reflection
+
+New files:
+
+- `src/openjarvis/mind/compass.py`: state (coherence, tension), open goals
+  with priorities, and a narrative kept in a managed section of SOUL.md.
+  Stored in `compass.db` next to the active persona's SOUL.md; nothing is
+  created until first use. Goal, insight and narrative text are scanned.
+- `compass` tool in `src/openjarvis/mind/tools.py`; Daydream reflections are
+  also saved to Hindsight as episodes so Nightshift can learn from them.
+- `src/openjarvis/operators/data/daydream.toml` (runs only in Tempo's Calm).
+- `tests/mind/test_compass_daydream.py`
+
+Tempo now registers a `conflicted` signal from Compass.
+
+Edits to upstream files:
+
+| File | Edit | If it conflicts |
+|---|---|---|
+| `src/openjarvis/prompt/builder.py` | New `_compass_section()`; `build()` and `sections()` add the Compass section (top 3 open goals, non-clear state) in the dynamic suffix, before Session Context. | Re-add the helper and the two `if compass:` blocks. |

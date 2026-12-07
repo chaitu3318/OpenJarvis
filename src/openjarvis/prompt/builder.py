@@ -58,11 +58,20 @@ class SystemPromptBuilder:
         time_section = self.current_time_section()
         if time_section:
             parts.append(f"\n\n{time_section}" if self._frozen_prefix else time_section)
+        compass = self._compass_section()  # fork: Compass (FORK_CHANGES.md)
+        if compass:
+            parts.append(f"\n\n{compass}")
         if self._session_context:
             parts.append(f"\n\n## Session Context\n\n{self._session_context}")
         if self._previous_state:
             parts.append(f"\n\n## Previous State\n\n{self._previous_state}")
         return "".join(parts)
+
+    def _compass_section(self) -> str:
+        # fork: Compass open goals in the dynamic suffix (FORK_CHANGES.md)
+        from openjarvis.mind.compass import prompt_section
+
+        return prompt_section(self._mf_config)
 
     def current_time_section(self) -> str:
         """The user's time zone and local time, or "" when turned off.
@@ -85,6 +94,16 @@ class SystemPromptBuilder:
                     name="current_time",
                     content=time_section,
                     source="time_context",
+                    cache_segment="dynamic_suffix",
+                )
+            )
+        compass = self._compass_section()  # fork: Compass (FORK_CHANGES.md)
+        if compass:
+            sections.append(
+                PromptSection(
+                    name="compass",
+                    content=compass,
+                    source="compass",
                     cache_segment="dynamic_suffix",
                 )
             )
