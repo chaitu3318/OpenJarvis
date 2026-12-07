@@ -730,4 +730,9 @@ def show_overlay(skill_name: str) -> None:
             console.print(f"     output={out!r}")
 
 
+# fork: Scrubber adds `jarvis skill export` (FORK_CHANGES.md)
+from openjarvis.cli.skill_export_cmd import export as _export  # noqa: E402
+
+skill.add_command(_export)
+
 __all__ = ["skill"]
